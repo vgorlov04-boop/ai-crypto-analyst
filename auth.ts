@@ -6,9 +6,12 @@ import Google from 'next-auth/providers/google'
 import GitHub from 'next-auth/providers/github'
 import { prisma } from '@/lib/db'
 
+const googleClientId = process.env.AUTH_GOOGLE_ID ?? process.env.GOOGLE_CLIENT_ID
+const googleClientSecret = process.env.AUTH_GOOGLE_SECRET ?? process.env.GOOGLE_CLIENT_SECRET
+
 const providers = [
-  ...(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET
-    ? [Google({ clientId: process.env.AUTH_GOOGLE_ID, clientSecret: process.env.AUTH_GOOGLE_SECRET })]
+  ...(googleClientId && googleClientSecret
+    ? [Google({ clientId: googleClientId, clientSecret: googleClientSecret })]
     : []),
   ...(process.env.AUTH_GITHUB_ID && process.env.AUTH_GITHUB_SECRET
     ? [GitHub({ clientId: process.env.AUTH_GITHUB_ID, clientSecret: process.env.AUTH_GITHUB_SECRET })]

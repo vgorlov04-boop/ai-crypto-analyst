@@ -1,6 +1,7 @@
 'use client'
 
 import { LogOut, UserRound } from 'lucide-react'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { LiveStatus } from '@/components/live-status'
@@ -41,7 +42,7 @@ export function SiteHeader({ lastUpdate, hasError, onExitApp, onAccountClick, ac
               <span className="hidden text-xs font-semibold min-[390px]:inline">Выйти</span>
             </Button>
           )}
-          {onAccountClick && (
+          {onAccountClick ? (
             <Button
               type="button"
               variant="ghost"
@@ -54,6 +55,13 @@ export function SiteHeader({ lastUpdate, hasError, onExitApp, onAccountClick, ac
             >
               <UserRound className="h-[18px] w-[18px]" />
               <span className="hidden text-xs font-semibold min-[390px]:inline">Аккаунт</span>
+            </Button>
+          ) : (
+            <Button asChild variant="ghost" size="sm" className="mobile-account-button h-10 w-10 p-0 min-[390px]:w-auto min-[390px]:px-3">
+              <Link href="/settings/arbitrage-credentials" aria-label="Аккаунт" title="Аккаунт">
+                <UserRound className="h-[18px] w-[18px]" />
+                <span className="hidden text-xs font-semibold min-[390px]:inline">Аккаунт</span>
+              </Link>
             </Button>
           )}
           <ThemeToggle />
