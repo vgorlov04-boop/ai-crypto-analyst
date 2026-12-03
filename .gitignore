@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.next-*/
+.build/
+apps/mobile/node_modules/
+apps/mobile/dist/
+apps/mobile/android/.gradle/
+apps/mobile/android/**/build/
+apps/mobile/ios/Pods/
+*.tsbuildinfo
+
+.env*
+!.env.example
+
+.vercel
+.env*

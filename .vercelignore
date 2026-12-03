@@ -1,0 +1,14 @@
+.env*
+!.env.example
+.git/
+.vercel/
+node_modules/
+**/node_modules/
+.next/
+.build/
+outputs/
+work/
+apps/mobile/dist/
+apps/mobile/android/
+apps/mobile/ios/Pods/
+*.tsbuildinfo
