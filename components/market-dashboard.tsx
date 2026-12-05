@@ -73,6 +73,12 @@ function LegendDot({ color, label }: { color: string; label: string }) {
 
 export function MarketDashboard() {
   const [activeSection, setActiveSection] = useState<'analysis' | 'arbitrage'>('analysis')
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('section') === 'arbitrage') {
+      setActiveSection('arbitrage')
+    }
+  }, [])
   const [symbols, setSymbols] = useState<string[]>([...SYMBOLS])
   const [watchlistReady, setWatchlistReady] = useState(false)
   const [newTicker, setNewTicker] = useState('')
