@@ -482,7 +482,7 @@ export function ArbitrageSection() {
               <DialogDescription>Подробности выбранной арбитражной связки · {displayed.base}/USDT</DialogDescription>
             </DialogHeader>
             <div className="arb-fullscreen-body">
-              <div className="arb-detail-gross"><span>Валовая разница</span><strong>{fullscreenDetail.item.grossPercent.toFixed(3)}%</strong><small>{money(fullscreenDetail.item.grossSpread)} на top-of-book</small></div>
+              {fullscreenDetail.item.netProfit !== null && <div className="arb-detail-gross"><span>Валовая разница</span><strong>{fullscreenDetail.item.grossPercent.toFixed(3)}%</strong><small>{money(fullscreenDetail.item.grossSpread)} на top-of-book</small></div>}
               <OpportunityRow item={fullscreenDetail.item} index={0} base={displayed.base} transferMode={transferMode} networkId={selectedNetworkId} memoRequired={transferNetworks.some((network) => network.id === selectedNetworkId && network.memoRequired && (network.exchange === fullscreenDetail.item.buyExchange || network.exchange === fullscreenDetail.item.sellExchange))} fullScreen />
             </div>
           </>
@@ -514,14 +514,14 @@ function OpportunityRow({ item, index, base, transferMode, networkId, memoRequir
     <div className="arb-route">
       <strong>{route}</strong>
       <small>Купить {tokenPrice(item.buyPrice)} · продать {tokenPrice(item.sellPrice)} · объём {tokenQuantity(item.quantity)} {base} → {tokenQuantity(item.sellQuantity)} {base} · фактически {money(item.buyCost)}{item.partialFill ? ' из ' + money(item.requestedNotional) + ' (частичное исполнение)' : ''}</small>
-      <small>Валовая разница {money(item.grossSpread)} · покупка по стакану {money(item.buyCost)} · комиссия {item.buyFeeMode} {item.buyFee === null ? 'неизвестна' : money(item.buyFee)} · продажа по стакану {money(item.sellValue)} · комиссия {item.sellFeeMode} {item.sellFee === null ? 'неизвестна' : money(item.sellFee)}</small>
+      <small>{item.netProfit !== null && <>Валовая разница {money(item.grossSpread)} · </>}покупка по стакану {money(item.buyCost)} · комиссия {item.buyFeeMode} {item.buyFee === null ? 'неизвестна' : money(item.buyFee)} · продажа по стакану {money(item.sellValue)} · комиссия {item.sellFeeMode} {item.sellFee === null ? 'неизвестна' : money(item.sellFee)}</small>
       <small>Проскальзывание: покупка {money(item.buySlippage)} + продажа {money(item.sellSlippage)} · {transferMode === 'onchain' ? 'сеть ' + (networkId || 'не выбрана') + ' · вывод ' + (item.withdrawalFeeCoin === null ? 'неизвестен' : item.withdrawalFeeCoin + ' ' + base + ' (' + money(item.withdrawalFeeUsd ?? 0) + ', учтён в объёме продажи)') + (memoRequired ? ' · требуется Memo/Tag' : '') : 'перевод не нужен'}</small>
       <small className={item.minimumBuyNotional != null && item.minimumSellNotional != null ? 'arb-minimum-confirmed' : 'arb-warning-detail'}>Минимальный размер подтверждён: покупка {item.minimumBuyNotional == null ? 'неизвестен' : money(item.minimumBuyNotional)} · продажа {item.minimumSellNotional == null ? 'неизвестен' : money(item.minimumSellNotional)}</small>
       {item.netProfit === null && <small className="arb-warning-detail">Неизвестные расходы: {item.unknownCosts.join('; ')} · известные расходы {money(item.knownExpenses)}</small>}
       {item.netProfit !== null && <small>Проскальзывание и комиссии: {money(item.totalExpenses ?? 0)}{transferMode === 'onchain' ? ' · комиссия вывода учтена в объёме продажи' : ''}</small>}
     </div>
     <div className="arb-result">
-      {!fullScreen && <small className="arb-gross-percent">Валовая {item.grossPercent.toFixed(3)}%</small>}
+      {!fullScreen && item.netProfit !== null && <small className="arb-gross-percent">Валовая {item.grossPercent.toFixed(3)}%</small>}
       <strong className={positive ? 'is-positive' : item.netProfit === null ? '' : 'is-negative'}>{item.netPercent === null ? 'Чистая доходность неизвестна' : item.netPercent.toFixed(3) + '%'}</strong>
       <small>{item.netProfit === null ? 'Чистый результат не рассчитан' : (item.netProfit >= 0 ? '+' : '') + money(item.netProfit) + ' чистыми'}</small>
       <small>{item.status === 'confirmed' ? 'Подтверждена' : item.status === 'conditional' ? 'Условная' : item.status === 'loss_making' ? 'Убыточная' : 'Недостаточно данных'}</small>

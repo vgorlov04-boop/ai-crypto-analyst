@@ -20,8 +20,38 @@ interface JsonRequestOptions {
 export function apiUrl(path: string): string {
   const base = import.meta.env.VITE_API_BASE_URL?.trim()
   const isNative = Capacitor.isNativePlatform()
-  if (base) return `${base.replace(/\/$/, '')}${path}`
-  return isNative ? `${PRODUCTION_API}${path}` : path
+  const fallback = isNative ? PRODUCTION_API : window.location.origin
+
+  if (!base) return isNative ? new URL(path, fallback).toString() : path
+
+  let configured: URL
+  try {
+    configured = new URL(base, fallback)
+  } catch {
+    throw new Error('VITE_API_BASE_URL должен быть корректным URL API.')
+  }
+
+  if (
+    !['https:', 'http:'].includes(configured.protocol)
+    || configured.username
+    || configured.password
+    || configured.search
+    || configured.hash
+  ) {
+    throw new Error('VITE_API_BASE_URL должен содержать только адрес API без параметров.')
+  }
+  if (isNative && configured.protocol !== 'https:') {
+    throw new Error('Мобильное приложение требует HTTPS API.')
+  }
+  if (!isNative && window.location.protocol === 'https:' && configured.protocol !== 'https:') {
+    throw new Error('Веб-приложение требует HTTPS API.')
+  }
+
+  // Accept either an origin or an API base ending in /api. Request paths
+  // already contain /api, so strip that suffix before joining to avoid /api/api.
+  const basePath = configured.pathname.replace(/\/+$/, '').replace(/\/api$/i, '')
+  const requestPath = path.startsWith('/') ? path : `/${path}`
+  return new URL(`${basePath}${requestPath}`, configured.origin).toString()
 }
 
 export function secureApiUrl(path: string): string {

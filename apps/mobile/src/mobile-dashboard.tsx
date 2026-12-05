@@ -262,7 +262,7 @@ export function MobileDashboard() {
             <Button type="button" className="mobile-section-button mobile-section-button-arbitrage" size="sm" variant={activeSection === 'arbitrage' ? 'secondary' : 'ghost'} aria-current={activeSection === 'arbitrage' ? 'page' : undefined} onClick={() => setActiveSection('arbitrage')}><ArrowLeftRight className="h-4 w-4" />Арбитраж</Button>
           </nav>
 
-          {activeSection === 'account' && <AccountSection />}
+          {activeSection === 'account' && <AccountSection onBackToArbitrage={() => setActiveSection('arbitrage')} />}
           {tickerError && <div className="mt-5 flex flex-col gap-2 rounded-lg border border-down/30 bg-down-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between"><div className="text-xs text-down">Ошибка загрузки части котировок: {tickerError}</div><Button variant="secondary" size="xs" onClick={() => void refreshAll()} loading={refreshing}>Повторить</Button></div>}
 
           {activeSection === 'arbitrage' && <ArbitrageSection />}

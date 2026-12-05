@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Browser } from '@capacitor/browser'
 import { App } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
-import { ExternalLink, KeyRound, LogIn, LogOut, Power, RefreshCw, ShieldCheck, Trash2, UserRound } from 'lucide-react'
+import { ArrowLeftRight, ExternalLink, KeyRound, LogIn, LogOut, Power, RefreshCw, ShieldCheck, Trash2, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   AlertDialog,
@@ -79,7 +79,7 @@ async function startNativeOAuth(provider: AuthProvider): Promise<void> {
   }
 }
 
-export function AccountSection() {
+export function AccountSection({ onBackToArbitrage }: { onBackToArbitrage: () => void }) {
   const isNative = Capacitor.isNativePlatform()
   const isAndroidNative = Capacitor.getPlatform() === 'android'
   const accountRequest = useCallback(<T,>(path: string, options: Parameters<typeof getJson<T>>[1] = {}) =>
@@ -223,6 +223,9 @@ export function AccountSection() {
   const exitApp = () => { void App.exitApp().catch(() => setExitError('Не удалось закрыть приложение.')) }
 
   return <section className="mt-6 grid gap-4" aria-label="Аккаунт и API-ключи">
+    <Button type="button" variant="outline" className="min-h-11 w-full justify-start" onClick={onBackToArbitrage}>
+      <ArrowLeftRight className="mr-2 h-4 w-4" />Вернуться в арбитраж
+    </Button>
     <div className="panel rounded-xl p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
@@ -239,7 +242,7 @@ export function AccountSection() {
         {status === 'unavailable' && <><p className="text-sm font-medium text-amber-300">Сервер авторизации пока недоступен</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Опубликованный сервер должен содержать маршруты Auth.js и мобильной сессии. Публичная аналитика продолжает работать без входа.</p></>}
         {status === 'not_configured' && !signedIn && <><p className="text-sm font-medium text-amber-300">OAuth-провайдер не настроен</p><p className="mt-1 text-xs text-muted-foreground">Администратору нужно настроить Google или GitHub OAuth на сервере.</p></>}
         {status === 'ready' && !signedIn && <><p className="text-sm font-medium">Вход не выполнен</p><p className="mt-1 text-xs text-muted-foreground">Первый вход через Google или GitHub одновременно создаёт аккаунт.</p></>}
-        {signedIn && <><p className="text-sm font-medium text-emerald-300">Вы вошли в аккаунт</p><p className="mt-1 text-xs text-muted-foreground">{session?.user?.name || session?.user?.email || 'Аккаунт подтверждён'}</p></>}
+        {signedIn && <><p className="text-sm font-medium text-emerald-300">Вы вошли в аккаунт</p>{session?.user?.name && <p className="mt-1 text-xs text-muted-foreground">{session.user.name}</p>}<p className="mt-1 break-all text-xs text-muted-foreground">Электронная почта: {session?.user?.email || 'не предоставлена провайдером'}</p></>}
         {status === 'error' && <><p className="text-sm font-medium text-amber-300">Не удалось проверить вход</p><p className="mt-1 text-xs text-muted-foreground">{error ?? 'Проверьте подключение и повторите запрос.'}</p></>}
       </div>
 
