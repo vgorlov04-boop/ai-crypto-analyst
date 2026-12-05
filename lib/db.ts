@@ -14,8 +14,21 @@ function normalizedDatabaseUrl(value: string | undefined): string | undefined {
   return url.replace(/^postgres:\/\//i, 'postgresql://')
 }
 
-const databaseUrl = normalizedDatabaseUrl(process.env.DATABASE_URL)
+const rawDatabaseUrl = process.env.DATABASE_URL
+const databaseUrl = normalizedDatabaseUrl(rawDatabaseUrl)
 if (databaseUrl) process.env.DATABASE_URL = databaseUrl
+
+if (process.env.VERCEL === '1') {
+  const scheme = (value: string | undefined) => {
+    if (!value) return 'missing'
+    const match = value.replace(/^[\s\p{Cf}"']+/u, '').match(/^([a-z][a-z\d+.-]*):\/\//i)
+    return match?.[1].toLowerCase() ?? 'invalid'
+  }
+  console.info('[db] Prisma datasource scheme', {
+    raw: scheme(rawDatabaseUrl),
+    normalized: scheme(databaseUrl),
+  })
+}
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
