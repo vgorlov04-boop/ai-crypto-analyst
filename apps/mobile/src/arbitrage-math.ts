@@ -230,7 +230,9 @@ export function calculateOpportunities(
     const knownExpenses = buySlippage + sellSlippage + (buyFeeCurrency === 'quote' ? buyFee ?? 0 : 0) + (sellFeeCurrency === 'quote' ? sellFee ?? 0 : 0)
     const totalExpenses = unknownCosts.length ? null : knownExpenses
     const netProfit = totalExpenses === null ? null : grossSpread - totalExpenses
-    const netCost = buyCost + (buyFee ?? 0)
+    // Base-asset buy fees reduce the sellable quantity above; only a
+    // quote-denominated fee increases the quote capital spent.
+    const netCost = buyCost + (buyFeeCurrency === 'quote' ? buyFee ?? 0 : 0)
     opportunities.push({
       status: totalExpenses === null
         ? (buyRate === null || sellRate === null || minimumBuyNotional === null || minimumSellNotional === null || buyStep === null || sellStep === null ? 'insufficient_data' : 'conditional')
