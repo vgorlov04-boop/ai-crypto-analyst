@@ -18,7 +18,7 @@ interface JsonRequestOptions {
 }
 
 export function apiUrl(path: string): string {
-  const base = import.meta.env.VITE_API_BASE_URL?.trim()
+  const base = import.meta.env?.VITE_API_BASE_URL?.trim()
   const isNative = Capacitor.isNativePlatform()
   const fallback = isNative ? PRODUCTION_API : window.location.origin
 
