@@ -3,9 +3,12 @@ import { PrismaClient } from '@prisma/client'
 function normalizedDatabaseUrl(value: string | undefined): string | undefined {
   if (!value) return undefined
 
-  let url = value.replace(/^\uFEFF/, '').trim()
-  const quoted = url.match(/^(['"])([\s\S]*)\1$/)
-  if (quoted) url = quoted[2].trim()
+  const trimBoundaryCharacters = (input: string) =>
+    input.replace(/^[\s\p{Cf}]+|[\s\p{Cf}]+$/gu, '')
+
+  let url = trimBoundaryCharacters(value)
+  const quoted = url.match(/^\\?(['"])([\s\S]*)\\?\1$/)
+  if (quoted) url = trimBoundaryCharacters(quoted[2])
 
   // Prisma accepts both schemes; use the canonical spelling in every runtime.
   return url.replace(/^postgres:\/\//i, 'postgresql://')
