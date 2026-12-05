@@ -4,19 +4,19 @@ function normalizedDatabaseUrl(value: string | undefined): string | undefined {
   if (!value) return undefined
 
   const trimBoundaryCharacters = (input: string) =>
-    input.replace(/^[\\s\\p{Cf}\\p{Cc}]+|[\\s\\p{Cf}\\p{Cc}]+$/gu, '')
+    input.replace(/^[\s\p{Cf}\p{Cc}]+|[\s\p{Cf}\p{Cc}]+$/gu, '')
 
   let url = trimBoundaryCharacters(value)
 
   // Accept a copied .env line as well as the raw Vercel environment value.
-  const envAssignment = url.match(/^(?:export\\s+)?DATABASE_URL\\s*=\\s*([\\s\\S]*)$/i)
+  const envAssignment = url.match(/^(?:export\s+)?DATABASE_URL\s*=\s*([\s\S]*)$/i)
   if (envAssignment) url = trimBoundaryCharacters(envAssignment[1])
 
-  const quoted = url.match(/^\\\\?(['"])([\\s\\S]*)\\\\?\\1$/)
+  const quoted = url.match(/^\\?(['"])([\s\S]*)\\?\1$/)
   if (quoted) url = trimBoundaryCharacters(quoted[2])
 
   // Prisma accepts both schemes; use the canonical spelling in every runtime.
-  return url.replace(/^postgres:\/\\//i, 'postgresql://')
+  return url.replace(/^postgres:\/\//i, 'postgresql://')
 }
 
 const rawDatabaseUrl = process.env.DATABASE_URL
@@ -26,7 +26,7 @@ if (databaseUrl) process.env.DATABASE_URL = databaseUrl
 if (process.env.VERCEL === '1') {
   const scheme = (value: string | undefined) => {
     if (!value) return 'missing'
-    const match = value.replace(/^[\\s\\p{Cf}\\p{Cc}"']+/u, '').match(/^([a-z][a-z\\d+.-]*):\\/\\//i)
+    const match = value.replace(/^[\s\p{Cf}\p{Cc}"']+/u, '').match(/^([a-z][a-z\d+.-]*):\/\//i)
     return match?.[1].toLowerCase() ?? 'invalid'
   }
   console.info('[db] Prisma datasource scheme', {
