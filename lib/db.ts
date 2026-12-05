@@ -15,6 +15,7 @@ function normalizedDatabaseUrl(value: string | undefined): string | undefined {
 }
 
 const databaseUrl = normalizedDatabaseUrl(process.env.DATABASE_URL)
+if (databaseUrl) process.env.DATABASE_URL = databaseUrl
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
